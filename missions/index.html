@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>Projet 15 · Missions</title>
+<style>
+  :root {
+    --navy: #1f3a5f; --navy-2: #2c5282; --bg: #f4f6f9; --card: #fff; --line: #dde3ea;
+    --text: #1d2733; --muted: #5f6f81; --ok: #1e7b4a; --warn: #b54708; --crit: #b42318; --info: #175cd3;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--navy); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; }
+  header .logo { font-weight: 700; letter-spacing: .2px; }
+  header .logo small { font-weight: 400; opacity: .75; margin-left: 6px; }
+  header .me { margin-left: auto; font-size: 13px; opacity: .9; text-align: right; }
+  header button { background: transparent; border: 1px solid rgba(255,255,255,.4); color: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 13px; }
+  nav { display: flex; gap: 4px; background: #fff; border-bottom: 1px solid var(--line); padding: 0 8px; position: sticky; top: 52px; z-index: 9; overflow-x: auto; }
+  nav button { border: 0; background: none; padding: 12px 12px; font-size: 15px; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav button.on { color: var(--navy); border-color: var(--navy); font-weight: 600; }
+  .count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--crit); color: #fff; font-size: 12px; line-height: 20px; text-align: center; margin-left: 4px; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  h2 { font-size: 19px; margin: 6px 0 12px; color: var(--navy); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+  .card.click { cursor: pointer; transition: box-shadow .15s; }
+  .card.click:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  .title { font-weight: 600; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef2f6; color: var(--muted); white-space: nowrap; }
+  .b-RAS { background: #e7f6ee; color: var(--ok); }
+  .b-surv { background: #fff4e5; color: var(--warn); }
+  .b-crit { background: #fde8e7; color: var(--crit); }
+  .b-done { background: #e7f6ee; color: var(--ok); }
+  .b-wait { background: #eaf1fd; color: var(--info); }
+  .btn { background: var(--navy); color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-size: 15px; cursor: pointer; font-weight: 600; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1px solid var(--line); }
+  .btn.danger { background: #fff; color: var(--crit); border: 1px solid #f3c4c0; }
+  .field { margin: 14px 0; }
+  .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+  .field .req { color: var(--crit); }
+  input[type=text], input[type=number], input[type=email], input[type=date], input[type=password], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #c8d1db; border-radius: 9px; font: inherit; background: #fff; }
+  textarea { min-height: 90px; resize: vertical; }
+  .ro { background: #f6f8fa; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; white-space: pre-wrap; }
+  .notice { background: #eef4fb; border-left: 4px solid var(--navy-2); padding: 10px 12px; border-radius: 8px; color: #24405f; font-size: 14px; }
+  .photo { max-width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin-top: 4px; }
+  .stepper { display: flex; gap: 4px; margin: 10px 0 4px; }
+  .stepper span { flex: 1; height: 6px; border-radius: 3px; background: #dfe5ec; }
+  .stepper span.done { background: var(--ok); }
+  .stepper span.cur { background: var(--info); }
+  .steps-l { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--muted); }
+  .steps-l div { flex: 1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+  .kpi b { font-size: 22px; display: block; color: var(--navy); }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .kpi.alert b { color: var(--crit); }
+  .dossier { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
+  .dossier summary { cursor: pointer; color: var(--navy); font-weight: 600; font-size: 14px; }
+  .kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 12px; font-size: 14px; margin-top: 8px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  #alerte { display: none; background: var(--crit); color: #fff; padding: 12px 16px; }
+  #alerte.on { display: flex; gap: 10px; align-items: center; }
+  #alerte button { background: #fff; color: var(--crit); border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1d2733; color: #fff; padding: 10px 16px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; z-index: 30; }
+  #toast.on { opacity: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .login { max-width: 380px; margin: 40px auto; }
+  .err { color: var(--crit); font-size: 14px; margin-top: 8px; }
+  .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--info); margin-right: 6px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  @media (max-width: 600px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .kv { grid-template-columns: 1fr; }
+    .kv dt { margin-top: 6px; }
+    header .me span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Projet 15 <small>Missions</small></div>
+  <div class="me" id="me"></div>
+</header>
+<div id="alerte"><div class="grow" id="alerte-txt"></div><button id="alerte-btn">Voir</button></div>
+<nav id="nav" hidden>
+  <button data-tab="taches" class="on">Mes tâches<span class="count" id="nb" hidden></span></button>
+  <button data-tab="nouvelle">Nouvelle mission</button>
+  <button data-tab="suivi">Suivi</button>
+</nav>
+<main id="view"><div class="empty">Chargement…</div></main>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const API = "/api";
+const $ = (s) => document.querySelector(s);
+const view = $("#view");
+const S = { user: null, tab: "taches", tasks: [], wf: {}, timer: null, openId: null };
+
+const LABELS = {
+  zone: "Zone", robot: "Robot ou drone", creneau: "Créneau", points_controle: "Points à contrôler",
+  temperature: "Température (°C)", observations: "Observations", photo: "Photo", anomalie: "Anomalie",
+  rapport_source: "Rapport envoyé par", rapport_heure: "Rapport reçu le", niveau_alerte: "Niveau d'alerte",
+  resume_analyse: "Résumé de l'analyse", action_proposee: "Action proposée", analyse_par: "Analyse faite par",
+  analyse_heure: "Analyse faite le", decision: "Décision", commentaire_validation: "Commentaire du superviseur",
+  decision_par: "Décision prise par", decision_le: "Décision prise le", mission_creee_par: "Mission créée par",
+  mission_creee_le: "Mission créée le", consigne: "Consigne", position: "Position du robot",
+  nom_fleur: "Nom de la fleur", commentaire: "Commentaire",
+};
+const ACTOR_TXT = {
+  "Robot": "🤖 Le robot fait sa ronde…",
+  "Agent IA": "🧠 L'agent IA analyse le rapport…",
+};
+
+// ------------------------------------------------------------ outils
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isImg = (v) => typeof v === "string" && v.startsWith("data:image/");
+const now = () => new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+const fmtDate = (ms) => ms ? new Date(+ms).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3500); }
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { "Content-Type": "application/json", ...(opts.headers || {}) } });
+  const txt = await r.text();
+  let j; try { j = JSON.parse(txt); } catch { j = txt; }
+  if (!r.ok || (j && typeof j === "object" && !Array.isArray(j) && j.error)) {
+    throw new Error((j && (j.message || j.error)) || `Erreur ${r.status}`);
+  }
+  return j;
+}
+const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
+
+function alertBadge(niveau) {
+  if (!niveau) return "";
+  const n = String(niveau).toLowerCase();
+  const cls = n.startsWith("crit") ? "b-crit" : n.startsWith("ras") ? "b-RAS" : "b-surv";
+  return `<span class="badge ${cls}">${esc(niveau)}</span>`;
+}
+
+async function workflow(id) {
+  if (!S.wf[id]) {
+    const w0 = await api(`/getWorkflowById_v2/${encodeURIComponent(id)}`);
+    const w = w0.workflow || w0;
+    const steps = (w.nodes || [])
+      .filter((n) => ["form", "save"].includes(String(n.data?.type || "").toLowerCase()))
+      .sort((a, b) => (+a.position?.x || 0) - (+b.position?.x || 0));
+    S.wf[id] = { label: w.workflow_label || id, steps };
+  }
+  return S.wf[id];
+}
+const stepOf = (inst) => { const p = inst.progress || []; return p.length ? (+p[p.length - 1]) + 1 : 0; };
+const stepActor = (node) => node?.data?.type === "save" ? "Enregistrement" : (node?.data?.form_actors?.[0] || node?.data?.form_groups?.[0] || "");
+const stepName = (node) => node?.data?.type === "save" ? `Enregistrement (${node.data.collectionLabel || ""})` : (node?.data?.form_label || "Étape");
+
+function stepper(steps, cur) {
+  const bars = steps.map((s, i) => `<span class="${i < cur ? "done" : i === cur ? "cur" : ""}"></span>`).join("");
+  const labels = steps.map((s) => `<div title="${esc(stepName(s))}">${esc(stepActor(s))}</div>`).join("");
+  return `<div class="stepper">${bars}</div><div class="steps-l">${labels}</div>`;
+}
+
+function dossier(data, open = false) {
+  const keys = Object.keys(data || {}).filter((k) => data[k] !== "" && data[k] != null);
+  if (!keys.length) return "";
+  const order = Object.keys(LABELS);
+  keys.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const rows = keys.map((k) => {
+    const v = data[k];
+    const val = isImg(v) ? `<img class="photo" src="${v}" alt="Photo">` : k === "niveau_alerte" ? alertBadge(v) : esc(typeof v === "object" ? JSON.stringify(v) : v);
+    return `<dt>${esc(LABELS[k] || k)}</dt><dd>${val}</dd>`;
+  }).join("");
+  return `<details class="dossier" ${open ? "open" : ""}><summary>Dossier de la mission</summary><dl class="kv">${rows}</dl></details>`;
+}
+
+// ------------------------------------------------------------ connexion
+async function boot() {
+  let cfg;
+  try {
+    const all = await (await fetch("/config/config.json")).json();
+    cfg = Object.values(all)[0].firebaseOptions;
+  } catch (e) {
+    view.innerHTML = `<div class="card err">Configuration introuvable (/config/config.json).</div>`;
+    return;
+  }
+  const auth = getAuth(initializeApp(cfg, cfg.projectId || "[DEFAULT]"));
+  onAuthStateChanged(auth, (u) => {
+    if (u) { S.user = u.email; start(auth); } else { S.user = null; loginView(auth); }
+  });
+}
+
+function loginView(auth) {
+  $("#nav").hidden = true; $("#me").innerHTML = "";
+  view.innerHTML = `
+    <div class="card login">
+      <h2>Connexion</h2>
+      <form id="lf">
+        <div class="field"><label>Email</label><input type="email" id="le" required autocomplete="username"></div>
+        <div class="field"><label>Mot de passe</label><input type="password" id="lp" required autocomplete="current-password"></div>
+        <button class="btn" style="width:100%">Se connecter</button>
+        <div class="err" id="lerr"></div>
+      </form>
+    </div>`;
+  $("#lf").onsubmit = async (e) => {
+    e.preventDefault();
+    try { await signInWithEmailAndPassword(auth, $("#le").value.trim(), $("#lp").value); }
+    catch { $("#lerr").textContent = "Email ou mot de passe incorrect."; }
+  };
+}
+
+function start(auth) {
+  $("#nav").hidden = false;
+  const notif = ("Notification" in window && Notification.permission === "default") ? `<button id="bn">🔔 Alertes</button> ` : "";
+  $("#me").innerHTML = `${notif}<span>${esc(S.user)}</span> <button id="lo">Déconnexion</button>`;
+  $("#lo").onclick = () => signOut(auth);
+  if ($("#bn")) $("#bn").onclick = async () => { await Notification.requestPermission(); $("#bn").remove(); };
+  document.querySelectorAll("nav button").forEach((b) => b.onclick = () => go(b.dataset.tab));
+  go("taches");
+  clearInterval(S.timer);
+  S.timer = setInterval(refresh, 8000);
+}
+
+function go(tab) {
+  S.tab = tab; S.openId = null;
+  loadTasks().catch(() => {});
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  render();
+}
+
+async function refresh() {
+  try { await loadTasks(); } catch {}                    // badge + alertes, quel que soit l'onglet
+  if (S.openId) return;                                  // ne pas effacer un formulaire en cours
+  if (S.tab === "suivi" && view.querySelector("[data-d]:not([hidden])")) return;
+  if (S.tab === "taches" || S.tab === "suivi") render(true);
+}
+
+function render(silent) {
+  if (!silent) view.innerHTML = `<div class="empty">Chargement…</div>`;
+  const f = { taches: viewTasks, nouvelle: viewNew, suivi: viewSuivi }[S.tab];
+  f().catch((e) => { view.innerHTML = `<div class="card err">Erreur : ${esc(e.message)}</div>`; });
+}
+
+// ------------------------------------------------------------ tâches + alertes
+function seen() { try { return new Set(JSON.parse(localStorage.getItem("p15-alertes") || "[]")); } catch { return new Set(); } }
+function markSeen(id) { try { const s = seen(); s.add(id); localStorage.setItem("p15-alertes", JSON.stringify([...s])); } catch {} }
+
+async function loadTasks() {
+  const j = await api(`/instances/accessible/${encodeURIComponent(S.user)}`);
+  S.tasks = (j.instances || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const nb = $("#nb"); nb.hidden = !S.tasks.length; nb.textContent = S.tasks.length;
+  // US22 : prévenir dès qu'une alerte critique arrive
+  const crit = S.tasks.filter((t) => /^crit/i.test(t.data?.niveau_alerte || ""));
+  const neuves = crit.filter((t) => !seen().has(t.id));
+  const banner = $("#alerte");
+  if (crit.length) {
+    const t = crit[0];
+    $("#alerte-txt").innerHTML = `⚠️ <b>Alerte critique</b> · ${esc(t.data?.zone || "")} : ${esc(t.data?.resume_analyse || "")}`;
+    $("#alerte-btn").onclick = () => openInstance(t.id);
+    banner.classList.add("on");
+  } else banner.classList.remove("on");
+  for (const t of neuves) {
+    markSeen(t.id);
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if ("Notification" in window && Notification.permission === "granted") {
+      const n = new Notification("Alerte critique · Projet 15", { body: `${t.data?.zone || ""} : ${t.data?.resume_analyse || ""}` });
+      n.onclick = () => { window.focus(); openInstance(t.id); };
+    }
+  }
+  return S.tasks;
+}
+
+async function viewTasks() {
+  const tasks = await loadTasks();
+  if (S.tab !== "taches" || S.openId) return;
+  if (!tasks.length) {
+    view.innerHTML = `<h2>Mes tâches</h2><div class="card empty">Rien à faire pour l'instant.<br>Le robot et l'agent IA travaillent tout seuls : l'onglet <b>Suivi</b> montre où en est chaque mission.</div>`;
+    return;
+  }
+  const cards = await Promise.all(tasks.map(async (t) => {
+    const wf = await workflow(t.workflow_id);
+    const d = t.data || {};
+    return `<div class="card click" data-id="${esc(t.id)}">
+      <div class="row"><div class="grow"><div class="title">${esc(t.currentFormLabel || "Étape")}</div>
+      <div class="sub">${esc(wf.label)}${d.zone ? " · " + esc(d.zone) : ""} · créée le ${esc(fmtDate(t.createdAt))}</div></div>
+      ${alertBadge(d.niveau_alerte)}</div>
+      ${stepper(wf.steps, t.currentStep ?? stepOf(t))}
+    </div>`;
+  }));
+  view.innerHTML = `<h2>Mes tâches</h2>` + cards.join("");
+  view.querySelectorAll("[data-id]").forEach((c) => c.onclick = () => openInstance(c.dataset.id));
+}
+
+// ------------------------------------------------------------ formulaire d'une étape
+function fieldHtml(f, data) {
+  const k = f.field_key, t = f.field_type || "", lab = esc(f.field_label || k || ""), req = f.field_required ? ` <span class="req">*</span>` : "";
+  const val = k ? data[k] : undefined, ph = esc(f.field_hint || "");
+  if (t === "notice") return `<div class="field"><div class="notice">${lab}</div></div>`;
+  if (t === "section") return `<h3>${lab}</h3>`;
+  if (f.field_mode === "view") {
+    const shown = isImg(val) ? `<img class="photo" src="${val}" alt="">` : k === "niveau_alerte" ? alertBadge(val) || "—" : esc(val ?? "—");
+    return `<div class="field"><label>${lab}</label><div class="ro">${shown}</div></div>`;
+  }
+  const name = `name="${esc(k)}" ${f.field_required ? "required" : ""}`;
+  let input;
+  if (t === "textarea") input = `<textarea ${name} placeholder="${ph}">${esc(val ?? "")}</textarea>`;
+  else if (t === "input:number") input = `<input type="number" step="any" ${name} value="${esc(val ?? "")}" placeholder="${ph}">`;
+  else if (t === "email") input = `<input type="email" ${name} value="${esc(val ?? "")}" placeholder="${ph}">`;
+  else if (t === "datepicker") input = `<input type="date" ${name} value="${esc(val ?? "")}">`;
+  else if (t === "checkbox") input = `<label style="font-weight:400"><input type="checkbox" ${name} ${val ? "checked" : ""}> Oui</label>`;
+  else if (t === "select") {
+    const opts = (f.field_options?.options || []).map((o) => o.label).filter(Boolean);
+    input = `<select ${name}><option value="">Choisir…</option>${opts.map((o) => `<option ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  } else if (t === "file") {
+    input = `<input type="file" accept="image/*" capture="environment" data-photo="${esc(k)}" ${f.field_required && !val ? "required" : ""}>
+             <img class="photo" id="pv-${esc(k)}" ${isImg(val) ? `src="${val}"` : "hidden"} alt="">`;
+  } else input = `<input type="text" ${name} value="${esc(val ?? "")}" placeholder="${ph}">`;
+  return `<div class="field"><label>${lab}${req}</label>${input}</div>`;
+}
+
+function photoToDataUrl(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 640 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", 0.7));
+    };
+    img.onerror = ko;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function openInstance(id) {
+  S.openId = id;
+  view.innerHTML = `<div class="empty">Chargement de la tâche…</div>`;
+  try {
+    let st = await api(`/instances/getFormStructure/${encodeURIComponent(id)}`);
+    const inst = st.instance || {};
+    const wf = await workflow(inst.workflow_id);
+    if (st.isFinished) { view.innerHTML = `<div class="card">Cette mission est terminée.${dossier(inst.data, true)}</div>`; return; }
+    if (st.currentNode?.data?.type === "save") { await saveStep(id, st.currentNode); return; }
+    const form = st.formData || { form: [] };
+    const data = inst.data || {};
+    const cur = st.currentStep ?? stepOf(inst);
+    const photos = {};
+    // US32 : la photo envoyée par le robot s'affiche dans la tâche, même si le formulaire ne la prévoit pas
+    const vus = new Set((form.form || []).filter((f) => f.field_mode === "view").map((f) => f.field_key));
+    const recues = cur > 0 ? Object.entries(data).filter(([k, v]) => isImg(v) && !vus.has(k)) : [];
+    const photosHtml = recues.length ? `<div class="field"><label>Photo envoyée par le robot</label>${recues.map(([, v]) => `<img class="photo" src="${v}" alt="Photo du robot">`).join("")}</div>` : "";
+    view.innerHTML = `
+      <button class="btn ghost" id="back">← Retour</button>
+      <div class="card" style="margin-top:12px">
+        <div class="sub">${esc(wf.label)} · étape ${cur + 1} sur ${wf.steps.length}</div>
+        <h2 style="margin-top:4px">${esc(form.form_label || "Formulaire")}</h2>
+        ${stepper(wf.steps, cur)}
+        ${photosHtml}
+        <form id="ff" novalidate>
+          ${(form.form || []).map((f) => fieldHtml(f, data)).join("")}
+          <div class="err" id="ferr"></div>
+          <div class="row" style="margin-top:16px">
+            <button class="btn" id="send">Valider l'étape</button>
+            ${cur === 0 ? `<button type="button" class="btn danger" id="del">Supprimer le brouillon</button>` : ""}
+          </div>
+        </form>
+        ${cur > 0 ? dossier(data) : ""}
+      </div>`;
+    $("#back").onclick = () => go(S.tab === "nouvelle" ? "taches" : S.tab);
+    view.querySelectorAll("[data-photo]").forEach((inp) => inp.onchange = async () => {
+      if (!inp.files[0]) return;
+      photos[inp.dataset.photo] = await photoToDataUrl(inp.files[0]);
+      const pv = $(`#pv-${CSS.escape(inp.dataset.photo)}`); pv.src = photos[inp.dataset.photo]; pv.hidden = false;
+    });
+    if ($("#del")) $("#del").onclick = async () => {
+      if (!confirm("Supprimer cette mission pas encore lancée ?")) return;
+      await post(`/instances/delete/${encodeURIComponent(id)}`, {}); toast("Brouillon supprimé"); go("taches");
+    };
+    $("#ff").onsubmit = async (e) => {
+      e.preventDefault();
+      const out = {}, missing = [];
+      for (const f of form.form || []) {
+        const k = f.field_key;
+        if (!k || f.field_mode === "view" || ["notice", "section"].includes(f.field_type)) continue;
+        let v;
+        if (f.field_type === "file") v = photos[k] ?? data[k];
+        else if (f.field_type === "checkbox") v = view.querySelector(`[name="${CSS.escape(k)}"]`).checked;
+        else { v = view.querySelector(`[name="${CSS.escape(k)}"]`)?.value?.trim(); if (f.field_type === "input:number" && v !== "") v = Number(v); }
+        if (f.field_required && (v === undefined || v === "" || v === null)) missing.push(f.field_label || k);
+        if (v !== undefined && v !== "") out[k] = v;
+      }
+      if (missing.length) { $("#ferr").textContent = "À remplir : " + missing.join(", "); return; }
+      if (cur === 0) { out.mission_creee_par = S.user; out.mission_creee_le = now(); }
+      if ("decision" in out) { out.decision_par = S.user; out.decision_le = now(); }
+      $("#send").disabled = true;
+      try {
+        await post(`/instances/${encodeURIComponent(id)}/submit-step`, { formData: out, userEmail: S.user });
+        st = await api(`/instances/getFormStructure/${encodeURIComponent(id)}`);
+        if (!st.isFinished && st.currentNode?.data?.type === "save") { await saveStep(id, st.currentNode); return; }
+        const next = st.isFinished ? null : st.currentNode;
+        toast(next ? `Étape validée. Suite : ${stepActor(next)}` : "Mission terminée");
+        go(cur === 0 ? "suivi" : "taches");
+      } catch (err) { $("#ferr").textContent = err.message; $("#send").disabled = false; }
+    };
+  } catch (e) {
+    view.innerHTML = `<div class="card err">Impossible d'ouvrir la tâche : ${esc(e.message)}</div>`;
+  }
+}
+
+async function saveStep(id, node) {
+  await post(`/instances/${encodeURIComponent(id)}/submit-step`, { formData: {}, userEmail: S.user });
+  toast(`Mission enregistrée dans « ${node.data.collectionLabel || "la collection"} »`);
+  go("suivi");
+}
+
+// ------------------------------------------------------------ nouvelle mission
+async function viewNew() {
+  const invs = await api("/getAllInventories");
+  const list = [];
+  for (const inv of Array.isArray(invs) ? invs : []) {
+    const g = inv.groupes;
+    if (!g || Array.isArray(g) || !inv.workflows?.length) continue;
+    const role = Object.keys(g).find((r) => (g[r] || []).includes(S.user));
+    if (!role) continue;
+    try {
+      const wf = await workflow(inv.workflows[0]);
+      const first = wf.steps.find((s) => s.data?.type === "form");
+      const groups = first?.data?.form_groups || [];
+      if (!groups.length || groups.includes(role)) list.push({ inv, wf, first, role });
+    } catch {}
+  }
+  if (S.tab !== "nouvelle") return;
+  if (!list.length) { view.innerHTML = `<h2>Nouvelle mission</h2><div class="card empty">Aucun workflow ne te permet de créer une mission.</div>`; return; }
+  view.innerHTML = `<h2>Nouvelle mission</h2>` + list.map((x, i) => `
+    <div class="card"><div class="row"><div class="grow">
+      <div class="title">${esc(x.wf.label)}</div>
+      <div class="sub">${x.wf.steps.map((s) => esc(stepActor(s))).join(" → ")}</div></div>
+      <button class="btn" data-i="${i}">Lancer</button></div></div>`).join("");
+  view.querySelectorAll("[data-i]").forEach((b) => b.onclick = async () => {
+    b.disabled = true;
+    const x = list[+b.dataset.i];
+    try {
+      const r = await post("/createInstanceForInventory", { codes_inventaire: x.inv.code, email: S.user });
+      openInstance(r.instanceId);
+    } catch (e) { toast("Erreur : " + e.message); b.disabled = false; }
+  });
+}
+
+// ------------------------------------------------------------ suivi (US12, US26, US28)
+async function viewSuivi() {
+  const j = await api(`/instances/getAll?email=${encodeURIComponent(S.user)}&assigned=attributed`);
+  if (S.tab !== "suivi" || S.openId) return;
+  const insts = (j.instances || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  const today = new Date().toDateString();
+  let kToday = 0, kRun = 0, kAlert = 0, kDone = 0;
+  const rows = [];
+  for (const i of insts) {
+    let wf; try { wf = await workflow(i.workflow_id); } catch { continue; }
+    const cur = stepOf(i), done = cur >= wf.steps.length, node = wf.steps[cur];
+    const d = i.data || {};
+    if (new Date(+i.createdAt).toDateString() === today) kToday++;
+    if (done) kDone++; else kRun++;
+    if (!done && /^(crit|à surv|a surv)/i.test(d.niveau_alerte || "")) kAlert++;
+    let statut;
+    if (done) statut = `<span class="badge b-done">Terminée</span>`;
+    else if (ACTOR_TXT[stepActor(node)]) statut = `<span class="sub"><span class="live"></span>${ACTOR_TXT[stepActor(node)]}</span>`;
+    else statut = `<span class="badge b-wait">À faire : ${esc(stepName(node))}</span>`;
+    rows.push(`<div class="card click" data-s="${esc(i.id)}">
+      <div class="row"><div class="grow"><div class="title">${esc(wf.label)}${d.zone ? " · " + esc(d.zone) : ""}</div>
+      <div class="sub">Créée le ${esc(fmtDate(i.createdAt))}${d.robot ? " · " + esc(d.robot) : ""}${d.decision ? " · " + esc(d.decision) : ""}</div></div>
+      ${alertBadge(d.niveau_alerte)}</div>
+      ${stepper(wf.steps, cur)}<div style="margin-top:8px">${statut}</div>
+      <div hidden data-d>${dossier(d, true)}</div>
+    </div>`);
+  }
+  view.innerHTML = `<h2>Suivi des missions</h2>
+    <div class="kpis">
+      <div class="kpi"><b>${kToday}</b><span>créées aujourd'hui</span></div>
+      <div class="kpi"><b>${kRun}</b><span>en cours</span></div>
+      <div class="kpi alert"><b>${kAlert}</b><span>alertes ouvertes</span></div>
+      <div class="kpi"><b>${kDone}</b><span>terminées</span></div>
+    </div>` + (rows.join("") || `<div class="card empty">Aucune mission pour l'instant. Lance-en une dans « Nouvelle mission ».</div>`);
+  view.querySelectorAll("[data-s]").forEach((c) => c.onclick = (e) => {
+    if (e.target.closest("details")) return;
+    const box = c.querySelector("[data-d]"); box.hidden = !box.hidden;
+  });
+}
+
+boot();
+</script>
+</body>
+</html>

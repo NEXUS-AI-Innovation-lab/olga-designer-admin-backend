@@ -1,3 +1,7 @@
 FROM kirito140/olga-admin:latest
 
 COPY ./config/nginx.conf /etc/nginx/conf.d/default.conf
+
+# L'interface appelle l'API en dur sur http://localhost:9091 :
+# on la fait passer par /api (meme origine, proxy nginx), ce qui marche depuis n'importe quel PC.
+RUN grep -rl "http://localhost:9091" /usr/share/nginx/html | xargs -r sed -i 's#http://localhost:9091#/api#g'
