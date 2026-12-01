@@ -12,6 +12,15 @@ services:
     networks:
       - olga
 
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    volumes:
+      - mongo_data:/data/db
+    restart: always
+    networks:
+      - olga
+
   phpmyadmin:
     image: phpmyadmin/phpmyadmin:latest
     container_name: phpmyadmin
@@ -19,29 +28,32 @@ services:
       - "81:80"
     environment:
       PMA_HOST: mysql
-      PMA_USER: myuser
-      PMA_PASSWORD: mypassword
+      PMA_USER: olga_user
+      PMA_PASSWORD: olgapass123
     depends_on:
       - mysql
     restart: always
-    links:
-      - mysql
     networks:
       - olga
 
   api:
-    image: kirito140/olga-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.api
     container_name: api
     ports:
       - "9091:9091"
     env_file:
       - .env.back
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/olga
     depends_on:
       - mysql
+      - mongo
     volumes:
       - ./config/apiKey.json:/app/config/apiKey.json:ro
-    links:
-      - mysql
+      - gradle_cache:/root/.gradle
+    restart: unless-stopped
     networks:
       - olga
 
@@ -52,12 +64,11 @@ services:
     container_name: designer
     ports:
       - "8080:80"
-    env_file:
-      - .env.front
     volumes:
       - ./config/config.json:/usr/share/nginx/html/config/config.json:ro
     depends_on:
       - api
+    restart: unless-stopped
     networks:
       - olga
 
@@ -68,12 +79,39 @@ services:
     container_name: admin
     ports:
       - "8081:80"
-    env_file:
-      - .env.front
     volumes:
       - ./config/config.json:/usr/share/nginx/html/config/config.json:ro
     depends_on:
       - api
+    restart: unless-stopped
+    networks:
+      - olga
+
+  # V2 : modele d'IA local (gratuit, sans compte ni cle)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - olga
+
+  # V2 : passerelle = robot simule + agent IA, branches sur l'API OLGA
+  passerelle:
+    build: ./passerelle
+    container_name: passerelle
+    environment:
+      OLGA_API: http://api:9091
+      OLLAMA_URL: http://ollama:11434
+      IA_MODEL: qwen2.5:1.5b
+      SUPERVISEURS: test@olga.com
+      ROBOT_DELAY: "10"
+      P_ANOMALIE: "0.4"
+    depends_on:
+      - api
+      - ollama
+    restart: unless-stopped
     networks:
       - olga
 
@@ -83,3 +121,6 @@ networks:
 
 volumes:
   mysql_data:
+  mongo_data:
+  gradle_cache:
+  ollama_data:

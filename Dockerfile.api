@@ -1,0 +1,10 @@
+FROM kirito140/olga-backend:latest
+
+# Correctif V2 : dans /instances/{id}/submit-step et /instances/accessible, les noeuds du workflow
+# sont des JSONObject et non des Map. Le tri des etapes par position plantait
+# ("JSONObject cannot be cast to Map"), ce qui bloquait toute execution de workflow.
+RUN sed -i \
+  -e 's#(Map<String, Object>) a.get("position");#(a.get("position") instanceof org.json.JSONObject ? ((org.json.JSONObject) a.get("position")).toMap() : (Map<String, Object>) a.get("position"));#' \
+  -e 's#(Map<String, Object>) b.get("position");#(b.get("position") instanceof org.json.JSONObject ? ((org.json.JSONObject) b.get("position")).toMap() : (Map<String, Object>) b.get("position"));#' \
+  /app/src/main/java/fr/olga/backend/controller/InstanceController.java \
+ && grep -c 'instanceof org.json.JSONObject ? ((org.json.JSONObject) a.get' /app/src/main/java/fr/olga/backend/controller/InstanceController.java
